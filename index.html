@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador PawConnect</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de la fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilo para la fuente Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Animación de pulso para el rastreo en vivo */
+        .live-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: .5;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Estilo para el interruptor (toggle) */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4A90E2;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4A90E2;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <!-- Cabecera -->
+        <header class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <!-- Icono de Huella (SVG) -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600">
+                    <path d="M11.5 21a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zM5.904 10.585a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zm12.192 0a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zM15 17.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1zm-6 0a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1z"></path>
+                </svg>
+                <h1 class="text-3xl font-bold text-gray-800">PawConnect</h1>
+            </div>
+        </header>
+
+        <!-- Pestañas de Navegación -->
+        <div class="mb-6">
+            <div class="flex border-b border-gray-300">
+                <button id="map-tab" class="py-3 px-6 text-lg font-semibold bg-white text-blue-600 border-b-2 border-blue-600 rounded-t-lg focus:outline-none">
+                    Simulador de Mapa
+                </button>
+                <button id="biz-tab" class="py-3 px-6 text-lg font-semibold text-gray-500 hover:text-gray-700 focus:outline-none">
+                    Panel de Negocio
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido de la App -->
+        <main>
+            <!-- SECCIÓN 1: SIMULADOR DE MAPA -->
+            <div id="map-content">
+                <div class="bg-white p-4 md:p-6 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Localización de Mascotas</h2>
+                    
+                    <!-- Controles del Mapa -->
+                    <div class="flex flex-wrap items-center gap-4 mb-4">
+                        <button class="flex items-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-lg shadow hover:bg-blue-700 transition duration-300">
+                            <!-- Icono de "Live" -->
+                            <span class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                            </span>
+                            Live Tracking
+                        </button>
+                        
+                        <!-- Interruptor de Geocerca -->
+                        <div class="flex items-center gap-3">
+                            <span class="font-medium text-gray-700">Alertas de Geocerca</span>
+                            <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                                <input type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/>
+                                <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mapa Simulado -->
+                    <div id="map-simulation" class="relative w-full h-[500px] bg-green-100 border-4 border-green-300 rounded-lg overflow-hidden">
+                        <!-- Leyenda -->
+                        <div class="absolute top-2 left-2 bg-white/80 p-3 rounded-lg shadow-md z-10">
+                            <h3 class="font-bold mb-2">Mascotas</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                                    <span>Dentro de Geocerca</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                                    <span>Fuera de Geocerca</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Geocerca Segura (Simulada) -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[400px] md:h-[400px] border-4 border-blue-500 border-dashed rounded-full bg-blue-100/30 flex items-center justify-center">
+                            <span class="font-semibold text-blue-700 bg-white/50 px-3 py-1 rounded-full">Geocerca Segura</span>
+                        </div>
+
+                        <!-- Marcadores de Perros (Simulados) -->
+                        
+                        <!-- Perro 1: Perrovaca (Dentro) - Tomado de tu PDF -->
+                        <div class="absolute top-[45%] left-[55%] flex flex-col items-center group cursor-pointer live-pulse">
+                            <div class="p-2 bg-blue-600 rounded-full shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 21a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zM5.904 10.585a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zm12.192 0a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zM15 17.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1zm-6 0a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1z"></path></svg>
+                            </div>
+                            <span class="mt-2 text-sm font-semibold bg-white px-3 py-1 rounded-full shadow">Perrovaca</span>
+                            <span class="w-3 h-3 bg-green-500 rounded-full border-2 border-white absolute -top-1 -right-1"></span>
+                        </div>
+
+                        <!-- Perro 2: Firulais (Fuera) -->
+                        <div class="absolute top-[20%] left-[15%] flex flex-col items-center group cursor-pointer">
+                            <div class="p-2 bg-gray-500 rounded-full shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 21a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zM5.904 10.585a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zm12.192 0a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zM15 17.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1zm-6 0a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1z"></path></svg>
+                            </div>
+                            <span class="mt-2 text-sm font-semibold bg-white px-3 py-1 rounded-full shadow">Firulais</span>
+                            <span class="w-3 h-3 bg-red-500 rounded-full border-2 border-white absolute -top-1 -right-1"></span>
+                        </div>
+
+                        <!-- Perro 3: Max (Dentro) -->
+                        <div class="absolute top-[65%] left-[40%] flex flex-col items-center group cursor-pointer live-pulse">
+                            <div class="p-2 bg-blue-600 rounded-full shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 21a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zM5.904 10.585a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zm12.192 0a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zM15 17.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1zm-6 0a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1z"></path></svg>
+                            </div>
+                            <span class="mt-2 text-sm font-semibold bg-white px-3 py-1 rounded-full shadow">Max</span>
+                            <span class="w-3 h-3 bg-green-500 rounded-full border-2 border-white absolute -top-1 -right-1"></span>
+                        </div>
+                        
+                        <!-- Perro 4: Luna (Fuera) -->
+                        <div class="absolute top-[80%] left-[85%] flex flex-col items-center group cursor-pointer">
+                            <div class="p-2 bg-gray-500 rounded-full shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 21a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1zM5.904 10.585a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zm12.192 0a.5.5 0 0 1 .353-.146h.53a.5.5 0 0 1 .5.5v1.414a.5.5 0 0 1-.146.354l-1.586 1.586a.5.5 0 0 1-.707 0l-1.586-1.586a.5.5 0 0 1-.146-.354V10.94a.5.5 0 0 1 .5-.5h.53a.5.5 0 0 1 .353.146l.793.793.793-.793zM15 17.5a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1zm-6 0a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-1z"></path></svg>
+                            </div>
+                            <span class="mt-2 text-sm font-semibold bg-white px-3 py-1 rounded-full shadow">Luna</span>
+                            <span class="w-3 h-3 bg-red-500 rounded-full border-2 border-white absolute -top-1 -right-1"></span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: PANEL DE NEGOCIO -->
+            <div id="biz-content" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Card: Resumen Mes 1 (Datos del PDF) -->
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Resumen: Mes 1 (Est.)</h2>
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Unidades Vendidas</span>
+                                <p class="text-2xl font-bold text-gray-900">50</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Ingresos por Ventas</span>
+                                <p class="text-2xl font-bold text-green-600">S/ 6,000</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Costos Totales</span>
+                                <p class="text-2xl font-bold text-red-600">S/ 6,200</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Utilidad Neta</span>
+                                <p class="text-2xl font-bold text-red-600">S/ -200</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-4">Caso: Pérdida ligera el primer mes, rentable a partir del 3er mes con crecimiento del 15% trimestral.</p>
+                    </div>
+
+                    <!-- Card: Hitos Financieros (Datos del PDF) -->
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Hitos Financieros</h2>
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Inversión Inicial Total</span>
+                                <p class="text-2xl font-bold text-gray-900">S/ 10,600</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Punto de Equilibrio</span>
+                                <p class="text-2xl font-bold text-blue-600">46 unidades</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">ROI (Estimado Anual)</span>
+                                <p class="text-2xl font-bold text-green-600">90.5%</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Costo Variable / Unidad</span>
+                                <p class="text-2xl font-bold text-gray-900">S/ 87</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-4">Caso: La inversión se recupera en el primer año operativo.</p>
+                    </div>
+
+                    <!-- Card: Simulador Interactivo -->
+                    <div class="bg-white p-6 rounded-lg shadow-lg md:col-span-2 lg:col-span-1">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Simulador de Ventas</h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label for="unidades-slider" class="text-sm font-medium text-gray-700">Arrastra para simular unidades vendidas:</label>
+                                <input id="unidades-slider" type="range" min="0" max="150" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <p class="text-center text-2xl font-bold text-blue-600 mt-2">
+                                    <span id="sim-unidades">50</span> unidades
+                                </p>
+                            </div>
+
+                            <hr>
+
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Ingresos (Ventas)</span>
+                                <p id="sim-ingresos" class="text-xl font-bold text-green-600">S/ 6,000</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Costos (Fijos + Variables)</span>
+                                <p id="sim-costos" class="text-xl font-bold text-red-600">S/ 6,200</p>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">Utilidad Neta (Mensual)</span>
+                                <p id="sim-utilidad" class="text-3xl font-bold text-red-600">S/ -200</p>
+                            </div>
+                            <hr class="border-gray-300">
+                            <div>
+                                <span class="text-sm font-medium text-gray-500">ROI (Anual Simulado)</span>
+                                <p id="sim-roi" class="text-3xl font-bold text-red-600">-22.6%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Lógica de la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Lógica de Pestañas ---
+            const mapTab = document.getElementById('map-tab');
+            const bizTab = document.getElementById('biz-tab');
+            const mapContent = document.getElementById('map-content');
+            const bizContent = document.getElementById('biz-content');
+
+            mapTab.addEventListener('click', () => {
+                // Mostrar contenido del mapa
+                mapContent.classList.remove('hidden');
+                bizContent.classList.add('hidden');
+                
+                // Estilo de pestaña activa
+                mapTab.classList.add('bg-white', 'text-blue-600', 'border-b-2', 'border-blue-600', 'rounded-t-lg');
+                mapTab.classList.remove('text-gray-500', 'hover:text-gray-700');
+                
+                // Estilo de pestaña inactiva
+                bizTab.classList.add('text-gray-500', 'hover:text-gray-700');
+                bizTab.classList.remove('bg-white', 'text-blue-600', 'border-b-2', 'border-blue-600', 'rounded-t-lg');
+            });
+
+            bizTab.addEventListener('click', () => {
+                // Mostrar contenido de negocio
+                bizContent.classList.remove('hidden');
+                mapContent.classList.add('hidden');
+
+                // Estilo de pestaña activa
+                bizTab.classList.add('bg-white', 'text-blue-600', 'border-b-2', 'border-blue-600', 'rounded-t-lg');
+                bizTab.classList.remove('text-gray-500', 'hover:text-gray-700');
+
+                // Estilo de pestaña inactiva
+                mapTab.classList.add('text-gray-500', 'hover:text-gray-700');
+                mapTab.classList.remove('bg-white', 'text-blue-600', 'border-b-2', 'border-blue-600', 'rounded-t-lg');
+            });
+
+
+            // --- Lógica del Simulador Financiero ---
+            const slider = document.getElementById('unidades-slider');
+            const simUnidades = document.getElementById('sim-unidades');
+            const simIngresos = document.getElementById('sim-ingresos');
+            const simCostos = document.getElementById('sim-costos');
+            const simUtilidad = document.getElementById('sim-utilidad');
+            const simRoi = document.getElementById('sim-roi'); // Elemento para el ROI
+
+            // Datos financieros del PDF
+            const PRECIO_VENTA = 120;
+            const COSTO_VARIABLE = 87;
+            const COSTOS_FIJOS = 1500; // (Total S/ 6,200 - (50 * S/ 87) = 1,850) -> El PDF dice 4700 + 1500 fijos = 6200. Usaré 1500 como fijos.
+            const INVERSION_TOTAL = 10600; // Inversión inicial del PDF
+            const PUNTO_EQUILIBRIO_UNIDADES = 46; // Del PDF
+
+            function formatCurrency(value) {
+                return `S/ ${value.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            }
+
+            function updateSimulation() {
+                const unidades = parseInt(slider.value);
+                
+                const ingresos = unidades * PRECIO_VENTA;
+                const costosVariables = unidades * COSTO_VARIABLE;
+                const costosTotales = costosVariables + COSTOS_FIJOS;
+                const utilidad = ingresos - costosTotales;
+                const gananciaNetaAnual = utilidad * 12;
+                const roi = (gananciaNetaAnual / INVERSION_TOTAL) * 100;
+
+                // Actualizar UI
+                simUnidades.textContent = unidades;
+                simIngresos.textContent = formatCurrency(ingresos);
+                simCostos.textContent = formatCurrency(costosTotales);
+                simUtilidad.textContent = formatCurrency(utilidad);
+                simRoi.textContent = `${roi.toFixed(1)}%`; // Mostrar ROI con 1 decimal
+
+                // Cambiar color de utilidad y destacar punto de equilibrio
+                simUtilidad.classList.remove('text-red-600', 'text-green-600', 'text-blue-600');
+                if (unidades === PUNTO_EQUILIBRIO_UNIDADES) {
+                    simUtilidad.classList.add('text-blue-600'); // Color especial para punto de equilibrio
+                } else if (utilidad >= 0) {
+                    simUtilidad.classList.add('text-green-600');
+                } else {
+                    simUtilidad.classList.add('text-red-600');
+                }
+
+                // Cambiar color de ROI
+                simRoi.classList.remove('text-red-600', 'text-green-600');
+                if (roi >= 0) {
+                    simRoi.classList.add('text-green-600');
+                } else {
+                    simRoi.classList.add('text-red-600');
+                }
+            }
+
+            // Listener para el slider
+            slider.addEventListener('input', updateSimulation);
+
+            // Inicializar valores
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
+
